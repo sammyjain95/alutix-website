@@ -1,27 +1,26 @@
 {
-  "name": "ai-website-clone-template",
-  "version": "0.6.2",
+  "name": "alutix-website",
+  "version": "1.0.0",
   "private": true,
-  "description": "Clone any website into a clean, modern Next.js codebase using AI coding agents",
-  "author": "JCodesMore",
+  "description": "Alutix Insulations — aluminium air-bubble thermal reflective insulation, India. Professional redesign of alutix.com.",
+  "author": "Alutix Insulations",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JCodesMore/ai-website-cloner-template.git"
+    "url": "https://github.com/sammyjain95/alutix-website.git"
   },
-  "homepage": "https://github.com/JCodesMore/ai-website-cloner-template",
+  "homepage": "https://github.com/sammyjain95/alutix-website",
   "bugs": {
-    "url": "https://github.com/JCodesMore/ai-website-cloner-template/issues"
+    "url": "https://github.com/sammyjain95/alutix-website/issues"
   },
   "keywords": [
-    "claude-code",
-    "website-clone",
-    "reverse-engineering",
-    "nextjs",
-    "ai",
-    "template",
-    "tailwindcss",
-    "shadcn-ui"
+    "alutix",
+    "insulation",
+    "aluminium",
+    "air-bubble",
+    "thermal-reflective",
+    "india",
+    "roof-insulation"
   ],
   "engines": {
     "node": ">=24"

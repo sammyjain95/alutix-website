@@ -15,6 +15,10 @@ export interface Product {
   description: string;
   image: string;
   tint: string;
+  /** True when `image` is a low-res spec-sheet graphic (tiny unreadable
+      text) rather than a product photo — the card renders a clean
+      layer-stack schematic from the product's own data instead. */
+  specSheet?: boolean;
 }
 
 const p = "/alutix/products";
@@ -31,6 +35,7 @@ export const products: Product[] = [
     description:
       "Fire-retardant small-bubble film laminated with pure aluminium foil on both sides. The versatile all-rounder for metal buildings, poultry, ducts and packaging.",
     image: `${p}/victor.png`,
+    specSheet: true,
     tint: "#e8f1f4",
   },
   {
@@ -44,6 +49,7 @@ export const products: Product[] = [
     description:
       "Single layer of fire-retardant medium-size air-bubble film laminated with pure aluminium foil on both sides — extra cushion, same reflective performance.",
     image: `${p}/classic.png`,
+    specSheet: true,
     tint: "#eef3ec",
   },
   {
@@ -57,6 +63,7 @@ export const products: Product[] = [
     description:
       "Single layer with big-size fire-retardant bubbles between aluminium foil skins, for roofs and sheds that need maximum air cushion in one layer.",
     image: `${p}/noble.png`,
+    specSheet: true,
     tint: "#f6ecd9",
   },
   {
@@ -70,6 +77,7 @@ export const products: Product[] = [
     description:
       "Two bubble films between reflective foil faces. A step up in thermal resistance for hot metal sheds and transport bodies.",
     image: `${p}/star.jpg`,
+    specSheet: true,
     tint: "#e8f1f4",
   },
   {
@@ -83,6 +91,7 @@ export const products: Product[] = [
     description:
       "Double-layer construction for demanding roofs and industrial buildings where every degree of temperature differential counts.",
     image: `${p}/master.jpg`,
+    specSheet: true,
     tint: "#eef3ec",
   },
   {
@@ -96,6 +105,7 @@ export const products: Product[] = [
     description:
       "Our thickest double-layer roll — maximum cushion and R-value for cold stores, large-span sheds and extreme climates.",
     image: `${p}/prime.jpg`,
+    specSheet: true,
     tint: "#f6ecd9",
   },
   {
@@ -109,6 +119,7 @@ export const products: Product[] = [
     description:
       "Three bubble films laminated between pure aluminium foil faces for superior radiant blocking in compact sections.",
     image: `${p}/trio.jpg`,
+    specSheet: true,
     tint: "#e8f1f4",
   },
   {
@@ -122,6 +133,7 @@ export const products: Product[] = [
     description:
       "Four-layer flagship: stacked bubble films with foil skins for the highest reflective performance in the Alutix range.",
     image: `${p}/pro.jpg`,
+    specSheet: true,
     tint: "#f9e8c9",
   },
   {

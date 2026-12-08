@@ -520,6 +520,12 @@
 .alx-section {
   padding: clamp(64px, 9vw, 110px) 0;
 }
+/* Anchored sections must clear the sticky header (75px) plus breathing
+   room, otherwise their headings are clipped under it on nav jumps. */
+.alx-section[id],
+.alx-footer[id] {
+  scroll-margin-top: 104px;
+}
 .alx-section-head {
   display: flex;
   flex-direction: column;
@@ -738,7 +744,7 @@
 }
 .alx-product-media {
   position: relative;
-  height: 168px;
+  aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -758,10 +764,53 @@
   background-position: -80% 0;
 }
 .alx-product-media img {
-  max-width: 84%;
-  max-height: 78%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Clean schematic for insulation products: the supplied spec-sheet
+   graphics are 317–355px wide with tiny unreadable text, so they are not
+   rendered as images. The layer stack below is built from the product's
+   own thickness / layers / bubble data, and the brochure is the spec source. */
+.alx-product-schematic {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 18px 20px;
+}
+.alx-schem-foil {
+  height: 9px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #9db6c0, #eef5f7 40%, #b8ccd4 65%, #f2f7f9);
+  border: 1px solid #7d9aa7;
+}
+.alx-schem-bubbles {
+  height: 22px;
+  border-radius: 8px;
+  border: 1.5px solid #2b7ea6;
+  background-color: #fff;
+  background-image: radial-gradient(circle, #9db6c0 3.5px, transparent 4px);
+  background-size: 26px 22px;
+  background-position: center;
+}
+.alx-schem-thick {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--deep);
+  margin-top: 6px;
+}
+.alx-schem-thick small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal);
+  margin-left: 6px;
 }
 .alx-product-card:hover .alx-product-media img {
   transform: scale(1.07) rotate(-1deg);
@@ -1375,7 +1424,7 @@ a.alx-contact-card:hover {
     gap: 12px;
   }
   .alx-product-media {
-    height: 124px;
+    aspect-ratio: 16 / 10;
   }
   .alx-product-body {
     padding: 14px 14px 16px;
@@ -1449,7 +1498,7 @@ a.alx-contact-card:hover {
     grid-template-columns: 1fr;
   }
   .alx-product-media {
-    height: 150px;
+    aspect-ratio: 16 / 10;
   }
 }
 
