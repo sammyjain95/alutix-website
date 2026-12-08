@@ -41,7 +41,10 @@ import {
 
 const PHONE1 = "+91-8448583060";
 const PHONE2 = "+91-9899895603";
+const WHATSAPP_NUMBER = "918448583060";
 const BROCHURE = "https://www.alutix.com/images/ALUTIX_BROCHURE.pdf";
+/** One roll covers 48 m² (1.2 m × 40 m, Victor format). */
+const ROLL_COVERAGE_M2 = 48;
 
 function useReveal() {
   useEffect(() => {
@@ -195,6 +198,14 @@ function HowDiagram({ winter }: { winter: boolean }) {
   );
 }
 
+/** Bubble-film rows in the card schematic, from the product's own layer count. */
+function layerRows(layers?: string) {
+  if (layers?.startsWith("Double")) return 2;
+  if (layers?.startsWith("Triple")) return 3;
+  if (layers?.startsWith("Four")) return 4;
+  return 1;
+}
+
 export function AlutixSite() {
   useReveal();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -209,8 +220,45 @@ export function AlutixSite() {
   const [formError, setFormError] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [details, setDetails] = useState("");
+  const [roofArea, setRoofArea] = useState("");
+  const [copied, setCopied] = useState(false);
   const [progress, setProgress] = useState(0);
   const [layerCount, setLayerCount] = useState(1);
+
+  /** Rolls needed for a roof area, from the factual 48 m² per roll. */
+  const areaNum = Number(roofArea);
+  const estimatedRolls =
+    roofArea.trim() !== "" && Number.isFinite(areaNum) && areaNum > 0
+      ? Math.ceil(areaNum / ROLL_COVERAGE_M2)
+      : null;
+
+  const whatsappMessage = [
+    "Hello Alutix Insulations, I would like a quote.",
+    `Name: ${name.trim() || "—"}`,
+    `Phone: ${phone.trim() || "—"}`,
+    `Project: ${segment}`,
+    `Product: ${quoteProduct || "Not sure — advise me"}`,
+    `City / Site: ${city.trim() || "—"}`,
+    estimatedRolls !== null
+      ? `Roof area: ${areaNum} m² — about ${estimatedRolls} roll(s) at 48 m² per roll`
+      : null,
+    details.trim() ? `Details: ${details.trim()}` : null,
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
+
+  const copyWhatsAppMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(whatsappMessage);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -717,8 +765,22 @@ export function AlutixSite() {
                         {product.thickness}
                       </span>
                     ) : null}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={product.image} alt={product.name} loading="lazy" />
+                    {product.specSheet ? (
+                      <div className="alx-product-schematic" role="img" aria-label={`${product.name} layer stack — ${product.layers ?? ""}, ${product.thickness ?? ""}`}>
+                        <span className="alx-schem-foil" />
+                        {Array.from({ length: layerRows(product.layers) }).map((_, r) => (
+                          <span key={r} className="alx-schem-bubbles" />
+                        ))}
+                        <span className="alx-schem-foil" />
+                        <span className="alx-schem-thick">
+                          {product.thickness}
+                          <small>{product.layers}</small>
+                        </span>
+                      </div>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={product.image} alt={product.name} loading="lazy" />
+                    )}
                   </div>
                   <div className="alx-product-body">
                     <span className="alx-product-cat">{product.categoryLabel}</span>
@@ -729,6 +791,16 @@ export function AlutixSite() {
                       {product.thickness ? <span>{product.thickness}</span> : null}
                     </div>
                     <p>{product.description}</p>
+                    {product.specSheet ? (
+                      <a
+                        href={BROCHURE}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ fontSize: 13, fontWeight: 700, color: "var(--teal)" }}
+                      >
+                        Full specifications in the brochure (PDF) ↗
+                      </a>
+                    ) : null}
                     <button
                       type="button"
                       className="alx-product-link"
@@ -942,12 +1014,36 @@ export function AlutixSite() {
                   <p>
                     Your enquiry is noted
                     {segment ? ` for ${segment.toLowerCase()}` : ""}
-                    {quoteProduct ? ` — ${quoteProduct}` : ""}. We will call you
-                    back on {phone}. (Redesign demo: connect this form to
-                    Alutix’s email/CRM in production to receive enquiries.)
+                    {quoteProduct ? ` — ${quoteProduct}` : ""}
+                    {estimatedRolls !== null ? `, about ${estimatedRolls} roll(s) for ${areaNum} m²` : ""}.
+                    This form does not send email or save to a CRM — send your
+                    request to Alutix on WhatsApp below, or call us.
                   </p>
-                  <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-                    <a className="alx-btn alx-btn-teal" href={`tel:${PHONE1}`}>
+                  <label
+                    htmlFor="alx-wa-message"
+                    style={{ display: "block", fontWeight: 700, fontSize: 13.5, margin: "18px 0 6px", textAlign: "left" }}
+                  >
+                    Your message, ready to send
+                  </label>
+                  <textarea
+                    id="alx-wa-message"
+                    readOnly
+                    value={whatsappMessage}
+                    rows={7}
+                    style={{ width: "100%", padding: 12, borderRadius: 12, border: "1px solid var(--line)", font: "inherit", fontSize: 13.5, background: "#fff" }}
+                  />
+                  <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 14 }}>
+                    <a className="alx-btn alx-btn-yellow" href={whatsappUrl} target="_blank" rel="noreferrer">
+                      Send via WhatsApp ↗
+                    </a>
+                    <button
+                      type="button"
+                      className="alx-btn alx-btn-teal"
+                      onClick={copyWhatsAppMessage}
+                    >
+                      {copied ? "Copied ✓" : "Copy message"}
+                    </button>
+                    <a className="alx-btn alx-btn-ghost" href={`tel:${PHONE1}`}>
                       <Phone size={16} /> Call now instead
                     </a>
                     <button
@@ -1034,14 +1130,38 @@ export function AlutixSite() {
                     </div>
                     <div className="alx-field">
                       <label htmlFor="alx-city">City / Site location</label>
-                      <input id="alx-city" placeholder="e.g. Jaipur, Rajasthan" />
+                      <input
+                        id="alx-city"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="e.g. Jaipur, Rajasthan"
+                        autoComplete="address-level2"
+                      />
                     </div>
+                  </div>
+
+                  <div className="alx-field">
+                    <label htmlFor="alx-area">Roof area (m²) — roll estimator</label>
+                    <input
+                      id="alx-area"
+                      value={roofArea}
+                      onChange={(e) => setRoofArea(e.target.value.replace(/[^0-9.]/g, ""))}
+                      placeholder="e.g. 500"
+                      inputMode="decimal"
+                    />
+                    <p style={{ color: "var(--grey)", fontSize: 13, margin: "8px 0 0" }}>
+                      {estimatedRolls !== null
+                        ? `About ${estimatedRolls} roll(s) — one roll covers 48 m² (1.2 m × 40 m, Victor format). Estimate only; Alutix confirms the final quantity.`
+                        : "One roll covers 48 m² (1.2 m × 40 m, Victor format). Enter your roof area for an estimate — no prices, quantity only."}
+                    </p>
                   </div>
 
                   <div className="alx-field">
                     <label htmlFor="alx-msg">Requirement details</label>
                     <textarea
                       id="alx-msg"
+                      value={details}
+                      onChange={(e) => setDetails(e.target.value)}
                       placeholder="Approx. roof size, quantity, timeline…"
                     />
                   </div>
@@ -1060,6 +1180,7 @@ export function AlutixSite() {
                     Get a Quote <ArrowRight size={18} />
                   </button>
                   <p style={{ color: "var(--grey)", fontSize: 13, margin: "12px 0 0", textAlign: "center" }}>
+                    Submitting composes a WhatsApp message to Alutix — this form does not send email.
                     Prefer to talk? <a href={`tel:${PHONE1}`} style={{ color: "var(--teal)", fontWeight: 700 }}>{PHONE1}</a>
                   </p>
                 </form>
