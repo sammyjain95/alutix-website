@@ -1,20 +1,34 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
+import "@/components/alutix/alutix.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  weight: ["500", "600", "700", "800", "900"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif-it",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["italic", "normal"],
 });
 
 export const metadata: Metadata = {
-  title: "Website Clone",
-  description: "Pixel-perfect website clone",
+  title: "Alutix Insulations — Aluminium Air Bubble Insulation, India",
+  description:
+    "Alutix manufactures aluminium air-bubble thermal reflective insulation in India — up to 97% radiant reflectivity for warehouses, poultry sheds, homes, transport and packaging. ISO 9001 certified.",
+  icons: {
+    icon: "/alutix/brand/logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -23,11 +37,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${archivo.variable} ${inter.variable} ${instrumentSerif.variable} antialiased`}>
+      <body>{children}</body>
     </html>
   );
 }
