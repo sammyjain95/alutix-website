@@ -95,7 +95,7 @@ function useReveal() {
           }
         });
       },
-      { threshold: 0, rootMargin: "0px 0px 12% 0px" },
+      { threshold: 0, rootMargin: "0px 0px 45% 0px" },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -1310,7 +1310,7 @@ export function AlutixSite() {
         {/* faq */}
         <section className="alx-section" id="faq" style={{ paddingTop: 72 }}>
           <div className="alx-wrap" style={{ maxWidth: 860 }}>
-            <div className="alx-section-head center alx-reveal">
+            <div className="alx-section-head center">
               <span className="alx-kicker">07 — Questions</span>
               <h2 className="alx-section-title">
                 Before you <span className="hl">roll it out</span>
@@ -1319,7 +1319,7 @@ export function AlutixSite() {
             {faqs.map((faq, i) => {
               const open = faqOpen === i;
               return (
-                <div key={faq.q} className={open ? "alx-faq-item open alx-reveal" : "alx-faq-item alx-reveal"}>
+                <div key={faq.q} className={open ? "alx-faq-item open" : "alx-faq-item"}>
                   <button
                     type="button"
                     className="alx-faq-q"
