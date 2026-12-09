@@ -1932,3 +1932,49 @@ a.alx-contact-card:hover {
 .alx-dark .alx-product-specs span { color: #9fd4e8; }
 .alx-dark .alx-section-title .hl { color: #8fd8f2; }
 .alx-dark .alx-product-cat { color: #8fd8f2; }
+
+/* ---- review fixes: contrast + click-animation smoothness ---- */
+.alx-dark .alx-segment.active {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--deep);
+}
+.alx-dark .alx-filter-btn.active {
+  background: var(--teal-2);
+  border-color: var(--teal-2);
+  color: #fff;
+}
+.alx-dark .alx-form .alx-btn-ghost,
+.alx-dark .alx-summary-box .alx-btn-ghost {
+  color: #eaf4f8;
+  border-color: #2a5568;
+  background: rgba(255, 255, 255, 0.04);
+}
+.alx-dark .alx-diagram text { fill: #cfe3eb !important; }
+.alx-kicker { color: #17617f; }
+.alx-dark .alx-kicker { color: #8fd8f2; }
+.alx-product-link:hover { color: #9a6700; }
+.alx-dark .alx-product-link { color: #8fd8f2; }
+.alx-dark .alx-product-link:hover { color: var(--yellow); }
+.alx-reveal {
+  transform: translateY(14px);
+  transition: opacity 0.55s ease, transform 0.55s var(--alx-ease);
+}
+.alx-product-card.alx-reveal.is-in:hover { transform: translateY(-6px); }
+.alx-app-copy { animation: none; }
+.alx-app-img img { animation-duration: 0.4s; }
+@keyframes alx-img-in {
+  from { opacity: 0.75; transform: scale(1.02); }
+  to { opacity: 1; transform: scale(1); }
+}
+.alx-product-card { animation-duration: 0.4s; }
+@keyframes alx-card-in {
+  from { opacity: 0.35; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+.alx-app-tab { transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+.alx-filter-btn:active,
+.alx-app-tab:active,
+.alx-segment:active,
+.alx-audience-chip:active,
+.alx-toggle button:active { transform: scale(0.97); }

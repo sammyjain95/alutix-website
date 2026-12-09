@@ -95,7 +95,7 @@ function useReveal() {
           }
         });
       },
-      { threshold: 0, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0, rootMargin: "0px 0px 12% 0px" },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -315,7 +315,7 @@ export function AlutixSite() {
     setQuoteProduct(id);
     document
       .getElementById("quote")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      ?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
   }, []);
 
   const selectedProductObj = products.find((p) => p.name === quoteProduct);
@@ -390,7 +390,7 @@ export function AlutixSite() {
     setSegment(seg);
     document
       .getElementById("applications")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      ?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
   };
 
   const layerConfigs = [
@@ -949,7 +949,7 @@ export function AlutixSite() {
                   <b>{app.recommended}</b>
                 </div>
                 <a className="alx-btn alx-btn-yellow" href="#quote">
-                  Insulate my {app.short.split("&")[0].trim().toLowerCase()} <ArrowRight size={17} />
+                  Get quote for this application <ArrowRight size={17} />
                 </a>
               </div>
             </div>
@@ -1328,7 +1328,7 @@ export function AlutixSite() {
                   >
                     {faq.q}
                     <span className="chev">
-                      <ChevronDown size={19} style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform .35s ease" }} />
+                      <ChevronDown size={19} />
                     </span>
                   </button>
                   <div className="alx-faq-a">
