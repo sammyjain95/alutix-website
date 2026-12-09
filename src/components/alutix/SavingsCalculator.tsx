@@ -163,10 +163,20 @@ export function SavingsCalculator({
                   </button>
                 ))}
               </div>
-              <div className="alx-field" style={{ maxWidth: 420 }}>
-                <label htmlFor="calc-area">
-                  Roof / covered area — <b>{areaSqft.toLocaleString("en-IN")} sq ft</b> (≈ {Math.round(calc.areaM2).toLocaleString("en-IN")} m²)
-                </label>
+              <div className="alx-field" style={{ maxWidth: 560 }}>
+                <div className="alx-calc-slider-head">
+                  <label htmlFor="calc-area">
+                    Roof / covered area — <b>{areaSqft.toLocaleString("en-IN")} sq ft</b> (≈ {Math.round(calc.areaM2).toLocaleString("en-IN")} m²)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={areaSqft}
+                    onChange={(e) => setAreaSqft(Math.max(0, Number(e.target.value) || 0))}
+                    aria-label="Area in square feet"
+                    className="alx-calc-num"
+                  />
+                </div>
                 <input
                   id="calc-area"
                   type="range"
@@ -177,14 +187,6 @@ export function SavingsCalculator({
                   onChange={(e) => setAreaSqft(Number(e.target.value))}
                   aria-valuetext={`${areaSqft} square feet`}
                 />
-                <input
-                  type="number"
-                  min={0}
-                  value={areaSqft}
-                  onChange={(e) => setAreaSqft(Math.max(0, Number(e.target.value) || 0))}
-                  aria-label="Area in square feet"
-                  style={{ marginTop: 8 }}
-                />
               </div>
               <p className="alx-calc-hint">Not sure of the area? Rough length × width of your shed roof is enough.</p>
             </div>
@@ -194,9 +196,19 @@ export function SavingsCalculator({
             <div className="alx-calc-panel">
               <h3>What does cooling cost you today?</h3>
               <div className="alx-field">
-                <label htmlFor="calc-bill">
-                  Monthly electricity bill — <b>{inr(monthlyBill)}</b>
-                </label>
+                <div className="alx-calc-slider-head">
+                  <label htmlFor="calc-bill">
+                    Monthly electricity bill — <b>{inr(monthlyBill)}</b>
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={monthlyBill}
+                    onChange={(e) => setMonthlyBill(Math.max(0, Number(e.target.value) || 0))}
+                    aria-label="Monthly electricity bill in rupees"
+                    className="alx-calc-num"
+                  />
+                </div>
                 <input
                   id="calc-bill"
                   type="range"
@@ -207,19 +219,22 @@ export function SavingsCalculator({
                   onChange={(e) => setMonthlyBill(Number(e.target.value))}
                   aria-valuetext={`${monthlyBill} rupees per month`}
                 />
-                <input
-                  type="number"
-                  min={0}
-                  value={monthlyBill}
-                  onChange={(e) => setMonthlyBill(Math.max(0, Number(e.target.value) || 0))}
-                  aria-label="Monthly electricity bill in rupees"
-                  style={{ marginTop: 8 }}
-                />
               </div>
               <div className="alx-field">
-                <label htmlFor="calc-cooling">
-                  Share of that bill spent on cooling / AC — <b>{coolingShare}%</b>
-                </label>
+                <div className="alx-calc-slider-head">
+                  <label htmlFor="calc-cooling">
+                    Share of that bill spent on cooling / AC — <b>{coolingShare}%</b>
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={80}
+                    value={coolingShare}
+                    onChange={(e) => setCoolingShare(Math.min(80, Math.max(5, Number(e.target.value) || 0)))}
+                    aria-label="Cooling share percent"
+                    className="alx-calc-num alx-calc-num-sm"
+                  />
+                </div>
                 <input
                   id="calc-cooling"
                   type="range"

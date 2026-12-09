@@ -2147,3 +2147,45 @@ a.alx-contact-card:hover {
   .alx-calc-results { grid-template-columns: 1fr; }
   .alx-calc-nav .alx-btn { flex: 1 1 200px; }
 }
+
+/* ---- calc review fixes: slider rows, thumbs, ghost borders ---- */
+.alx-calc-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.alx-calc .alx-calc-num {
+  width: 150px !important;
+  flex: none;
+  text-align: right;
+}
+.alx-calc .alx-calc-num-sm { width: 84px !important; }
+.alx-calc input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(12, 46, 62, 0.35);
+  cursor: pointer;
+}
+.alx-calc input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(12, 46, 62, 0.35);
+  cursor: pointer;
+}
+.alx-btn-ghost { border-color: #8fa9b5; }
+.alx-calc-preset:active,
+.alx-calc-step:active { transform: scale(0.98); }
+@media (max-width: 640px) {
+  .alx-calc-step { font-size: 13px; padding: 8px 14px 8px 8px; min-height: 44px; }
+  .alx-calc-step-num { width: 24px; height: 24px; font-size: 12px; }
+  .alx-calc .alx-calc-num { width: 124px !important; }
+}
