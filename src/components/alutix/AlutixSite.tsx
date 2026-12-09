@@ -33,6 +33,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { SavingsCalculator } from "./SavingsCalculator";
 import {
   applications,
   clients,
@@ -485,7 +486,7 @@ export function AlutixSite() {
             <a href="#anatomy">Anatomy</a>
             <a href="#products">Products</a>
             <a href="#applications">Applications</a>
-            <a href="#why">Why Alutix</a>
+            <a href="#savings">Savings</a>
             <a href="#faq">FAQ</a>
           </nav>
           <div className="alx-header-cta">
@@ -536,6 +537,7 @@ export function AlutixSite() {
             <a href="#anatomy" onClick={() => setMenuOpen(false)}>Anatomy</a>
             <a href="#products" onClick={() => setMenuOpen(false)}>Products</a>
             <a href="#applications" onClick={() => setMenuOpen(false)}>Applications</a>
+            <a href="#savings" onClick={() => setMenuOpen(false)}>Savings</a>
             <a href="#why" onClick={() => setMenuOpen(false)}>Why Alutix</a>
             <a href="#quote" onClick={() => setMenuOpen(false)}>Request Quote</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
@@ -957,11 +959,21 @@ export function AlutixSite() {
           </div>
         </section>
 
+        {/* savings calculator */}
+        <SavingsCalculator
+          onUseInQuote={(areaSqftVal, productName, message) => {
+            setAreaSqft(String(areaSqftVal));
+            setQuoteProduct(productName);
+            setDetails(message);
+            document.getElementById("quote")?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
+          }}
+        />
+
         {/* why / compare */}
         <section className="alx-section" id="why">
           <div className="alx-wrap">
             <div className="alx-section-head alx-reveal">
-              <span className="alx-kicker">05 — Why Alutix</span>
+              <span className="alx-kicker">06 — Why Alutix</span>
               <h2 className="alx-section-title">
                 Built for radiant heat. <span className="hl">Honest about the rest.</span>
               </h2>
@@ -1037,7 +1049,7 @@ export function AlutixSite() {
           <div className="alx-wrap alx-quote-grid">
             <div className="alx-quote-side">
               <div className="alx-reveal">
-                <span className="alx-kicker">06 — Request for quote</span>
+                <span className="alx-kicker">07 — Request for quote</span>
                 <h2 className="alx-section-title">
                   Tell us about <span className="hl">your building</span>
                 </h2>
@@ -1311,7 +1323,7 @@ export function AlutixSite() {
         <section className="alx-section" id="faq" style={{ paddingTop: 72 }}>
           <div className="alx-wrap" style={{ maxWidth: 860 }}>
             <div className="alx-section-head center">
-              <span className="alx-kicker">07 — Questions</span>
+              <span className="alx-kicker">08 — Questions</span>
               <h2 className="alx-section-title">
                 Before you <span className="hl">roll it out</span>
               </h2>
