@@ -198,14 +198,6 @@ function HowDiagram({ winter }: { winter: boolean }) {
   );
 }
 
-/** Bubble-film rows in the card schematic, from the product's own layer count. */
-function layerRows(layers?: string) {
-  if (layers?.startsWith("Double")) return 2;
-  if (layers?.startsWith("Triple")) return 3;
-  if (layers?.startsWith("Four")) return 4;
-  return 1;
-}
-
 export function AlutixSite() {
   useReveal();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -765,22 +757,8 @@ export function AlutixSite() {
                         {product.thickness}
                       </span>
                     ) : null}
-                    {product.specSheet ? (
-                      <div className="alx-product-schematic" role="img" aria-label={`${product.name} layer stack — ${product.layers ?? ""}, ${product.thickness ?? ""}`}>
-                        <span className="alx-schem-foil" />
-                        {Array.from({ length: layerRows(product.layers) }).map((_, r) => (
-                          <span key={r} className="alx-schem-bubbles" />
-                        ))}
-                        <span className="alx-schem-foil" />
-                        <span className="alx-schem-thick">
-                          {product.thickness}
-                          <small>{product.layers}</small>
-                        </span>
-                      </div>
-                    ) : (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={product.image} alt={product.name} loading="lazy" />
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={product.image} alt={product.name} loading="lazy" />
                   </div>
                   <div className="alx-product-body">
                     <span className="alx-product-cat">{product.categoryLabel}</span>
@@ -791,7 +769,7 @@ export function AlutixSite() {
                       {product.thickness ? <span>{product.thickness}</span> : null}
                     </div>
                     <p>{product.description}</p>
-                    {product.specSheet ? (
+                    {product.category === "insulation" ? (
                       <a
                         href={BROCHURE}
                         target="_blank"
