@@ -2189,3 +2189,73 @@ a.alx-contact-card:hover {
   .alx-calc-step-num { width: 24px; height: 24px; font-size: 12px; }
   .alx-calc .alx-calc-num { width: 124px !important; }
 }
+
+/* ---- S1/S5/S6 visualization + contrast pass ---- */
+.alx-calc-step { color: #435c68; }
+.alx-calc-preset { background: #fff; border-color: #b9d2dc; }
+.alx-dark .alx-calc-preset.active { background: var(--teal-2); border-color: var(--teal-2); }
+.alx-dark .alx-calc-preset.active small { color: #dff2fa; }
+.alx-dark .alx-calc-step { color: #cfe3eb; }
+.alx-step { border-left: 4px solid var(--yellow); }
+.alx-diagram .alx-sky { fill: #dff1f7; }
+.alx-dark .alx-diagram .alx-sky { fill: #12384d; }
+.alx-compare td.win::before {
+  content: "✓";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  margin-right: 9px;
+  vertical-align: -3px;
+}
+.alx-dark .alx-compare td.win::before { background: #1d7a52; }
+.alx-compare thead th:nth-child(2) { box-shadow: inset 0 -3px 0 var(--yellow); }
+.alx-compare tbody tr { transition: background 0.2s ease; }
+.alx-calc-bars { margin: 4px 0 24px; }
+.alx-bar-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 96px;
+  gap: 14px;
+  align-items: center;
+  margin: 9px 0;
+}
+.alx-bar-label {
+  font-family: var(--font-mono-tech), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.alx-bar-track {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--mist);
+  overflow: hidden;
+}
+.alx-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s var(--alx-ease);
+}
+.alx-bar-fill.bill { background: #9db8c4; }
+.alx-bar-fill.cooling { background: var(--teal-2); }
+.alx-bar-fill.saving { background: linear-gradient(90deg, var(--yellow-2), var(--yellow)); }
+.alx-bar-val {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--deep);
+  text-align: right;
+}
+.alx-dark .alx-bar-track { background: #12384d; }
+.alx-dark .alx-bar-val { color: #eaf4f8; }
+@media (max-width: 640px) {
+  .alx-bar-row { grid-template-columns: 118px 1fr 78px; gap: 10px; }
+}
