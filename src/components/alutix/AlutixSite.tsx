@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
 } from "react";
 import {
@@ -21,6 +22,8 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
+  Copy,
   Phone,
   ShieldCheck,
   Snowflake,
@@ -42,6 +45,39 @@ import {
 const PHONE1 = "+91-8448583060";
 const PHONE2 = "+91-9899895603";
 const BROCHURE = "https://www.alutix.com/images/ALUTIX_BROCHURE.pdf";
+const WHATSAPP_NUMBER = "918448583060";
+/** Set NEXT_PUBLIC_QUOTE_EMAIL in production to route enquiries by email. */
+const QUOTE_EMAIL = process.env.NEXT_PUBLIC_QUOTE_EMAIL ?? "";
+/** PLACEHOLDER wastage allowance — confirm with Alutix (fixed.html plan decision). */
+const WASTAGE_PCT = 10;
+
+function subscribeTheme(onStoreChange: () => void) {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onMedia = () => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("alutix-theme");
+    } catch {
+      saved = null;
+    }
+    if (!saved) {
+      document.documentElement.dataset.alxTheme = mq.matches ? "dark" : "light";
+      onStoreChange();
+    }
+  };
+  window.addEventListener("alx-theme", onStoreChange);
+  mq.addEventListener("change", onMedia);
+  return () => {
+    window.removeEventListener("alx-theme", onStoreChange);
+    mq.removeEventListener("change", onMedia);
+  };
+}
+function themeSnapshot() {
+  return document.documentElement.dataset.alxTheme === "dark";
+}
+function themeServerSnapshot() {
+  return false;
+}
 
 function useReveal() {
   useEffect(() => {
@@ -209,6 +245,14 @@ export function AlutixSite() {
   const [formError, setFormError] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [areaSqft, setAreaSqft] = useState("");
+  const [qty, setQty] = useState("");
+  const [email, setEmail] = useState("");
+  const [city, setCity] = useState("");
+  const [details, setDetails] = useState("");
+  const [summary, setSummary] = useState("");
+  const [copied, setCopied] = useState(false);
+  const dark = useSyncExternalStore(subscribeTheme, themeSnapshot, themeServerSnapshot);
   const [progress, setProgress] = useState(0);
   const [layerCount, setLayerCount] = useState(1);
 
@@ -222,6 +266,30 @@ export function AlutixSite() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const toggleDark = useCallback(() => {
+    const next = !document.documentElement.dataset.alxTheme?.includes("dark");
+    const value = next ? "dark" : "light";
+    document.documentElement.dataset.alxTheme = value;
+    try {
+      localStorage.setItem("alutix-theme", value);
+    } catch {
+      /* private mode */
+    }
+    window.dispatchEvent(new Event("alx-theme"));
+  }, []);
+
+  const tabKeyNav = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const btns = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+    const idx = btns.indexOf(document.activeElement as HTMLButtonElement);
+    if (idx < 0 || btns.length === 0) return;
+    e.preventDefault();
+    const dir = e.key === "ArrowRight" ? 1 : -1;
+    const next = btns[(idx + dir + btns.length) % btns.length];
+    next.focus();
+    next.click();
+  };
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -250,20 +318,70 @@ export function AlutixSite() {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
+  const selectedProductObj = products.find((p) => p.name === quoteProduct);
+  const rollM2 = selectedProductObj?.rollM2 ?? 48;
+  const rollLabel = selectedProductObj?.rollSize ?? "1.2 × 40 m";
+  const areaNum = parseFloat(areaSqft);
+  const estimateM2 = areaNum > 0 ? areaNum / 10.7639 : 0;
+  const estimateRolls =
+    estimateM2 > 0 ? Math.ceil((estimateM2 * (1 + WASTAGE_PCT / 100)) / rollM2) : 0;
+  const estimateText =
+    estimateM2 > 0
+      ? `≈ ${Math.round(estimateM2).toLocaleString("en-IN")} m² to cover → about ${estimateRolls} ${estimateRolls === 1 ? "roll" : "rolls"} (${rollLabel}, ${rollM2} m²/roll, incl. placeholder ${WASTAGE_PCT}% wastage).`
+      : "";
+
+  const composeSummary = () => {
+    const lines = [
+      "QUOTE REQUEST — ALUTIX INSULATIONS",
+      `Name: ${name.trim()}`,
+      `Phone: ${phone.trim()}`,
+    ];
+    if (email.trim()) lines.push(`Email: ${email.trim()}`);
+    lines.push(`Project: ${segment}`);
+    lines.push(`Product of interest: ${quoteProduct || "Not sure — advise me"}`);
+    if (city.trim()) lines.push(`City / site: ${city.trim()}`);
+    if (estimateM2 > 0)
+      lines.push(
+        `Area to cover: ${areaNum.toLocaleString("en-IN")} sq ft (≈ ${Math.round(estimateM2).toLocaleString("en-IN")} m², ~${estimateRolls} rolls)`
+      );
+    if (qty.trim()) lines.push(`Approx. quantity: ${qty.trim()}`);
+    if (details.trim()) lines.push(`Details: ${details.trim()}`);
+    return lines.join("\n");
+  };
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const digits = phone.replace(/\D/g, "");
     if (!name.trim()) {
-      setFormError("Please tell us your name.");
+      setFormError("Please add your name so the team knows who to ask for.");
       return;
     }
     if (digits.length < 10) {
-      setFormError("Please enter a valid phone number (at least 10 digits).");
+      setFormError("Please add a valid phone number (at least 10 digits) so the team can call you back.");
       return;
     }
     setFormError("");
+    setSummary(composeSummary());
+    setCopied(false);
     setSubmitted(true);
   };
+
+  const copySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+    } catch {
+      const ta = document.getElementById("alx-summary-text") as HTMLTextAreaElement | null;
+      ta?.select();
+      document.execCommand("copy");
+      setCopied(true);
+    }
+  };
+
+  const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summary)}`;
+  const mailtoHref = QUOTE_EMAIL
+    ? `mailto:${QUOTE_EMAIL}?subject=${encodeURIComponent("Alutix quote request — " + name.trim())}&body=${encodeURIComponent(summary)}`
+    : "";
 
   const app = applications[activeApp];
 
@@ -308,7 +426,32 @@ export function AlutixSite() {
   const layerCfg = layerConfigs[layerCount - 1];
 
   return (
-    <div className="alx-root">
+    <div className={dark ? "alx-root alx-dark" : "alx-root"}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "Alutix Insulations",
+            url: "https://www.alutix.com/",
+            logo: "https://www.alutix.com/images/Alutix-Logo.png",
+            telephone: "+91-8448583060",
+            address: {
+              "@type": "PostalAddress",
+              streetAddress:
+                "No.2, II Floor, Shahzada Bagh, Opposite Metro Pillar 187-188",
+              addressLocality: "New Delhi",
+              postalCode: "110035",
+              addressCountry: "IN",
+            },
+            makesOffer: products.slice(0, 8).map((p) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Product", name: p.name },
+            })),
+          }),
+        }}
+      />
       <a className="alx-skip" href="#main-content">
         Skip to content
       </a>
@@ -346,6 +489,15 @@ export function AlutixSite() {
             <a href="#faq">FAQ</a>
           </nav>
           <div className="alx-header-cta">
+            <button
+              type="button"
+              className="alx-theme-btn"
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+              aria-pressed={dark}
+              onClick={toggleDark}
+            >
+              {dark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
             <a className="alx-btn alx-btn-yellow" href="#quote">
               Request Quote <ArrowRight size={17} />
             </a>
@@ -528,7 +680,7 @@ export function AlutixSite() {
                 </div>
               </div>
               <div className="alx-how-sticky">
-                <div className="alx-toggle" role="tablist" aria-label="Season">
+                <div className="alx-toggle" role="tablist" aria-label="Season" onKeyDown={tabKeyNav}>
                   <button
                     type="button"
                     role="tab"
@@ -591,7 +743,7 @@ export function AlutixSite() {
               </p>
             </div>
 
-            <div className="alx-toggle" role="tablist" aria-label="Layer count" style={{ marginBottom: 20 }}>
+            <div className="alx-toggle" role="tablist" aria-label="Layer count" style={{ marginBottom: 20 }} onKeyDown={tabKeyNav}>
               {layerConfigs.map((cfg) => (
                 <button
                   key={cfg.count}
@@ -689,7 +841,7 @@ export function AlutixSite() {
               </p>
             </div>
 
-            <div className="alx-filters" role="tablist" aria-label="Product categories">
+            <div className="alx-filters" role="tablist" aria-label="Product categories" onKeyDown={tabKeyNav}>
               {filters.map((f) => (
                 <button
                   key={f.id}
@@ -727,6 +879,7 @@ export function AlutixSite() {
                       {product.layers ? <span>{product.layers}</span> : null}
                       {product.bubble ? <span>{product.bubble}</span> : null}
                       {product.thickness ? <span>{product.thickness}</span> : null}
+                      {product.rollSize ? <span>{product.rollSize} roll</span> : null}
                     </div>
                     <p>{product.description}</p>
                     <button
@@ -766,7 +919,8 @@ export function AlutixSite() {
               </p>
             </div>
 
-            <div className="alx-app-tabs" role="tablist" aria-label="Applications">
+            <div className="alx-app-layout">
+            <div className="alx-app-tabs" role="tablist" aria-label="Applications" onKeyDown={tabKeyNav}>
               {applications.map((item, i) => (
                 <button
                   key={item.id}
@@ -798,6 +952,7 @@ export function AlutixSite() {
                   Insulate my {app.short.split("&")[0].trim().toLowerCase()} <ArrowRight size={17} />
                 </a>
               </div>
+            </div>
             </div>
           </div>
         </section>
@@ -940,13 +1095,43 @@ export function AlutixSite() {
                   <span className="tick"><Check size={36} strokeWidth={3} /></span>
                   <h3>Thank you, {name.split(" ")[0]}!</h3>
                   <p>
-                    Your enquiry is noted
-                    {segment ? ` for ${segment.toLowerCase()}` : ""}
-                    {quoteProduct ? ` — ${quoteProduct}` : ""}. We will call you
-                    back on {phone}. (Redesign demo: connect this form to
-                    Alutix’s email/CRM in production to receive enquiries.)
+                    Your request is composed below — send it to the Alutix
+                    team on WhatsApp or by email, copy it for your records,
+                    or call {PHONE1} and read it out.
                   </p>
-                  <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+                  <div className="alx-summary-box" style={{ textAlign: "left" }}>
+                    <label htmlFor="alx-summary-text">Your quote request</label>
+                    <textarea id="alx-summary-text" readOnly value={summary} />
+                    <div className="alx-summary-actions">
+                      <a
+                        className="alx-btn alx-btn-teal"
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Phone size={16} /> Send via WhatsApp
+                      </a>
+                      {QUOTE_EMAIL ? (
+                        <a className="alx-btn alx-btn-yellow" href={mailtoHref}>
+                          <Mail size={16} /> Send via Email
+                        </a>
+                      ) : (
+                        <span
+                          className="alx-btn alx-btn-ghost"
+                          title="Set NEXT_PUBLIC_QUOTE_EMAIL to enable email enquiries"
+                          aria-disabled="true"
+                          style={{ opacity: 0.6, cursor: "not-allowed" }}
+                        >
+                          <Mail size={16} /> Email: add inbox in config
+                        </span>
+                      )}
+                      <button type="button" className="alx-btn alx-btn-ghost" onClick={copySummary}>
+                        {copied ? <Check size={16} /> : <Copy size={16} />}
+                        {copied ? "Copied!" : "Copy request"}
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 18 }}>
                     <a className="alx-btn alx-btn-teal" href={`tel:${PHONE1}`}>
                       <Phone size={16} /> Call now instead
                     </a>
@@ -993,6 +1178,8 @@ export function AlutixSite() {
                     <input
                       id="alx-email"
                       type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
                       autoComplete="email"
                     />
@@ -1034,15 +1221,52 @@ export function AlutixSite() {
                     </div>
                     <div className="alx-field">
                       <label htmlFor="alx-city">City / Site location</label>
-                      <input id="alx-city" placeholder="e.g. Jaipur, Rajasthan" />
+                      <input
+                        id="alx-city"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="e.g. Jaipur, Rajasthan"
+                      />
                     </div>
                   </div>
+
+                  <div className="alx-field-row">
+                    <div className="alx-field">
+                      <label htmlFor="alx-area">Area to cover (sq ft)</label>
+                      <input
+                        id="alx-area"
+                        type="number"
+                        min="0"
+                        inputMode="numeric"
+                        value={areaSqft}
+                        onChange={(e) => setAreaSqft(e.target.value)}
+                        placeholder="e.g. 10000"
+                      />
+                    </div>
+                    <div className="alx-field">
+                      <label htmlFor="alx-qty">Approx. quantity (optional)</label>
+                      <input
+                        id="alx-qty"
+                        value={qty}
+                        onChange={(e) => setQty(e.target.value)}
+                        placeholder="e.g. 20 rolls"
+                      />
+                    </div>
+                  </div>
+
+                  {estimateText ? (
+                    <div className="alx-estimate" aria-live="polite">
+                      {estimateText}
+                    </div>
+                  ) : null}
 
                   <div className="alx-field">
                     <label htmlFor="alx-msg">Requirement details</label>
                     <textarea
                       id="alx-msg"
-                      placeholder="Approx. roof size, quantity, timeline…"
+                      value={details}
+                      onChange={(e) => setDetails(e.target.value)}
+                      placeholder="Roof type, shed size, timeline, anything else the team should know…"
                     />
                   </div>
 

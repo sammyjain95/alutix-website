@@ -10,6 +10,8 @@ export interface Product {
   thickness?: string;
   layers?: string;
   bubble?: string;
+  rollSize?: string;
+  rollM2?: number;
   category: ProductCategory;
   categoryLabel: string;
   description: string;
@@ -26,6 +28,8 @@ export const products: Product[] = [
     thickness: "4 mm",
     layers: "Single layer",
     bubble: "4 × 10 mm bubble",
+    rollSize: "1.2 × 40 m",
+    rollM2: 48,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:
@@ -39,6 +43,8 @@ export const products: Product[] = [
     thickness: "6 mm",
     layers: "Single layer",
     bubble: "6 × 18 mm bubble",
+    rollSize: "1.2 × 40 m",
+    rollM2: 48,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:
@@ -52,6 +58,8 @@ export const products: Product[] = [
     thickness: "10 mm",
     layers: "Single layer",
     bubble: "10 × 30 mm bubble",
+    rollSize: "1.2 × 40 m",
+    rollM2: 48,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:
@@ -64,7 +72,9 @@ export const products: Product[] = [
     name: "Alutix Star",
     thickness: "8 mm",
     layers: "Double layer",
-    bubble: "Small bubble",
+    bubble: "4 × 10 mm bubble",
+    rollSize: "1.2 × 40 m",
+    rollM2: 48,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:
@@ -77,7 +87,9 @@ export const products: Product[] = [
     name: "Alutix Master",
     thickness: "12 mm",
     layers: "Double layer",
-    bubble: "Small bubble",
+    bubble: "6 × 18 mm bubble",
+    rollSize: "1.2 × 30 m",
+    rollM2: 36,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:
@@ -90,7 +102,9 @@ export const products: Product[] = [
     name: "Alutix Prime",
     thickness: "20 mm",
     layers: "Double layer",
-    bubble: "Small bubble",
+    bubble: "10 × 30 mm bubble",
+    rollSize: "1.2 × 25 m",
+    rollM2: 30,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:
@@ -103,7 +117,9 @@ export const products: Product[] = [
     name: "Alutix Trio",
     thickness: "12 mm",
     layers: "Triple layer",
-    bubble: "Small bubble",
+    bubble: "4 × 10 mm bubble",
+    rollSize: "1.2 × 25 m",
+    rollM2: 30,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:
@@ -116,7 +132,9 @@ export const products: Product[] = [
     name: "Alutix Pro",
     thickness: "16 mm",
     layers: "Four layer",
-    bubble: "Small bubble",
+    bubble: "4 × 10 mm bubble",
+    rollSize: "1.2 × 25 m",
+    rollM2: 30,
     category: "insulation",
     categoryLabel: "Air Bubble Insulation",
     description:

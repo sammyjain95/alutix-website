@@ -14,7 +14,12 @@ manufactured in India (Raipur, CG & Bhiwadi, RJ).
 - Filterable product range (16 items) with Alutix's own product imagery
 - Applications gallery: warehouses, poultry sheds, sports complexes, banquets,
   transport, homes, ducts, packaging
-- Quote request form with segment pills and validation, FAQ, clients marquee
+- Quote request form with segment pills, area→rolls estimator (placeholder
+  10% wastage, Victor-format rolls), and compose-and-send via **WhatsApp**
+  (wa.me/918448583060) or email — set `NEXT_PUBLIC_QUOTE_EMAIL` to enable
+  direct email enquiries; Copy button included
+- Light/dark mode (manual toggle + system preference, persisted)
+- FAQ accordion, clients marquee
 - Mobile-first: hamburger menu, sticky Call/Quote bar, no horizontal overflow
 
 ## Run locally
@@ -34,5 +39,5 @@ Lucide icons · Archivo / Inter / Instrument Serif via `next/font`
 
 Design research and fidelity audit live in `docs/research/`
 (`design-research.md`, `fidelity-contract.md`). Product imagery and copy are
-Alutix's own, sourced from alutix.com. The quote form is front-end only —
-connect it to Alutix's email/CRM in production.
+Alutix's own, sourced from alutix.com. Set `NEXT_PUBLIC_QUOTE_EMAIL` to route
+composed enquiries by email; WhatsApp deep-link works out of the box.
