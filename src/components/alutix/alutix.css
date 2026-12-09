@@ -1978,3 +1978,5 @@ a.alx-contact-card:hover {
 .alx-segment:active,
 .alx-audience-chip:active,
 .alx-toggle button:active { transform: scale(0.97); }
+.alx-root section[id],
+.alx-root footer[id] { scroll-margin-top: 96px; }
